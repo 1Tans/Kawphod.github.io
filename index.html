@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas 🎄</title>
+<style>
+  :root{--bg1:#0b1d3a;--bg2:#1c3b6b;--red:#e63946;--gold:#ffd166;--green:#2a9d5c;}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif;color:#fff;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow-x:hidden}
+  .screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+  #intro h1{font-size:2rem;margin-bottom:8px;text-shadow:0 2px 12px #0008}
+  #intro p{opacity:.85;margin-bottom:28px}
+  .tree{font-size:5rem;animation:bob 2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-10px) scale(1.05)}}
+  button{font:inherit;font-size:1.2rem;padding:14px 34px;border:0;border-radius:999px;cursor:pointer;
+    color:#fff;background:linear-gradient(135deg,var(--red),#ff6b6b);box-shadow:0 8px 24px #e6394688;transition:.2s}
+  button:hover{transform:scale(1.06)}
+  button:active{transform:scale(.96)}
+  #stage{display:none;padding:12px}
+  #title{font-size:1.1rem;margin:4px 0 8px;min-height:1.6em}
+  .mapwrap{width:100%;max-width:420px;border-radius:20px;overflow:hidden;
+    background:radial-gradient(circle at 30% 20%,#2f5d4a,#1d3f33);box-shadow:0 10px 40px #0009;border:2px solid #ffffff22}
+  svg{display:block;width:100%;height:auto}
+  .route-bg{fill:none;stroke:#ffffff30;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+  .route{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+  .city{fill:#fff}
+  .label{fill:#fff;font-size:13px;paint-order:stroke;stroke:#0008;stroke-width:3px}
+  .label.pass{fill:var(--gold)}
+  #car{font-size:26px}
+  #msg{margin-top:14px;max-width:420px;min-height:3em;font-size:1.05rem;opacity:0;transition:opacity .6s}
+  #msg.show{opacity:1}
+  #final{display:none;position:fixed;inset:0;z-index:20;background:#0b1d3aee;align-items:center;justify-content:center;padding:24px;text-align:center}
+  #final.show{display:flex;animation:fade 1s}
+  @keyframes fade{from{opacity:0}}
+  .card{max-width:420px;background:#ffffff14;border:1px solid #ffffff33;border-radius:24px;padding:32px 24px;backdrop-filter:blur(8px)}
+  .card h2{font-size:1.8rem;margin-bottom:12px;color:var(--gold)}
+  .card p{line-height:1.7;white-space:pre-line;margin-bottom:20px}
+  .big{font-size:3rem;margin-bottom:8px}
+  #gift{display:none;position:fixed;inset:0;z-index:20;background:#0b1d3af2;align-items:flex-start;justify-content:flex-start;padding:24px;text-align:center;overflow:auto}
+  #gift.show{display:flex;animation:fade 1s}
+  .step{display:none;flex-direction:column;align-items:center}
+  .step.on{display:flex;animation:fade .6s}
+  .giftimg{width:200px;height:200px;object-fit:cover;border-radius:20px;border:3px solid var(--gold);box-shadow:0 0 30px #ffd16688;margin-bottom:16px;animation:bob 2.4s ease-in-out infinite}
+  .giftemoji{font-size:7rem;margin-bottom:8px;animation:bob 2.4s ease-in-out infinite}
+  .scene{position:relative;width:260px;height:340px;margin:0 auto 14px;overflow:hidden;border-radius:20px;
+    background:linear-gradient(#0b1d3a,#2a4f85);border:2px solid #ffffff22}
+  .scene .moon{position:absolute;top:14px;left:20px;font-size:30px}
+  .roof{position:absolute;left:0;right:0;bottom:0;height:190px;background:#7a2e2e;clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .roofsnow{position:absolute;left:0;right:0;bottom:176px;height:14px;background:#fff;opacity:0}
+  .chim{position:absolute;left:150px;top:130px;width:50px;height:120px;z-index:2;
+    background:repeating-linear-gradient(0deg,#a04a3a 0 14px,#7a3328 14px 16px)}
+  .rim{position:absolute;left:144px;top:120px;width:62px;height:14px;z-index:3;border-radius:4px;background:#e8e8f0}
+  .dropgift{position:absolute;left:155px;top:-70px;width:40px;height:40px;z-index:1;font-size:34px;line-height:40px;text-align:center}
+  .dropgift img{width:40px;height:40px;object-fit:cover;border-radius:6px;border:2px solid var(--gold)}
+  .dropgift.go{animation:drop 2.4s ease-in forwards}
+  @keyframes drop{0%{top:-70px;transform:rotate(-20deg)}55%{top:60px;transform:rotate(12deg)}100%{top:190px;transform:rotate(0);opacity:.2}}
+  .smoke{position:absolute;left:165px;top:100px;font-size:22px;opacity:0;z-index:4}
+  .smoke.go{animation:puff 2s 2.2s ease-out forwards}
+  @keyframes puff{0%{opacity:.9;transform:translateY(0)}100%{opacity:0;transform:translateY(-70px) scale(1.8)}}
+  .dots{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#ffffff33;transition:.3s}
+  .dot.on{background:var(--gold);transform:scale(1.3)}
+  .giftbox{position:relative;width:140px;height:150px;margin:34px auto 16px;--c:#e63946;animation:shake 1.6s infinite}
+  .giftbox.open{animation:none}
+  .gb-body{position:absolute;bottom:0;left:10px;right:10px;height:88px;background:var(--c);border-radius:6px 6px 10px 10px;z-index:2}
+  .gb-body::before,.gb-lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:20px;margin-left:-10px;background:var(--gold)}
+  .gb-lid{position:absolute;bottom:80px;left:0;right:0;height:34px;background:var(--c);border-radius:8px;filter:brightness(1.15);z-index:3;
+    transition:transform .8s cubic-bezier(.3,1.5,.5,1),opacity .8s}
+  .gb-lid::after{content:"🎀";position:absolute;top:-28px;left:50%;transform:translateX(-50%);font-size:30px}
+  .giftbox.open .gb-lid{transform:translate(45px,-90px) rotate(28deg)}
+  .gb-content{position:absolute;bottom:60px;left:50%;font-size:56px;opacity:0;z-index:1;transform:translateX(-50%) scale(.2);transition:all .7s .25s}
+  .giftbox.open .gb-content{opacity:1;transform:translateX(-50%) translateY(-70px) scale(1)}
+  .giftbox *{pointer-events:none}
+  button{position:relative;z-index:5}
+  .gb-glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(#ffd166dd,transparent 65%);opacity:0;transition:all 1s;z-index:0}
+  .giftbox.open .gb-glow{opacity:1;transform:scale(2.6)}
+  @keyframes shake{0%,50%,100%{transform:rotate(0)}10%{transform:rotate(-6deg)}20%{transform:rotate(6deg)}30%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}}
+  .grandwrap{transform:scale(1.35);margin:40px 0 30px}
+  .grand{--c:#c1121f}
+  .grand.open .gb-lid{transform:translate(80px,-230px) rotate(65deg);opacity:0}
+  .spark{position:absolute;font-size:22px;z-index:4;animation:twinkle 1.2s ease-in-out infinite}
+  .s1{top:-18px;left:-14px}.s2{top:20px;right:-22px;animation-delay:.4s}.s3{bottom:30px;left:-26px;animation-delay:.8s}
+  @keyframes twinkle{50%{transform:scale(1.5) rotate(20deg);opacity:.5}}
+  .reveal{min-height:1.7em;opacity:0;transition:opacity .5s;color:var(--gold)}
+  .reveal.show{opacity:1}
+  .road{position:relative;width:260px;height:70px;border-bottom:3px dashed #ffffff55;margin:10px 0 18px}
+  .road .home{position:absolute;right:0;top:0;font-size:34px}
+  .truck{position:absolute;bottom:2px;left:0;font-size:36px;transition:left 1.2s ease-in-out}
+  .track{list-style:none;padding:0;text-align:left;width:250px;margin-bottom:8px}
+  .track li{padding:6px 0;opacity:.4;transition:.4s}
+  .track li::before{content:"○  "}
+  .track li.done{opacity:1}
+  .track li.done::before{content:"✅  "}
+  .parcel{font-size:.9rem;opacity:.7;margin-bottom:6px}
+  .shop{width:300px;background:#f5f5f5;color:#222;border-radius:14px;overflow:hidden;text-align:left;font-size:.9rem;margin:0 auto 14px}
+  .shop-h{background:#ee4d2d;color:#fff;padding:12px 14px;font-weight:700;font-size:1rem}
+  .shop-banner{background:linear-gradient(#ee4d2d,#ff7337);color:#fff;padding:14px}
+  .shop-banner b{font-size:1.1rem}
+  .shop-banner small{display:block;opacity:.9;margin-top:2px}
+  .ship-bar{height:6px;background:#ffffff55;border-radius:3px;position:relative;margin:26px 0 4px}
+  .ship-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff;border-radius:3px;transition:width 2.4s ease-out}
+  .ship-bar span{position:absolute;top:-24px;left:0;font-size:22px;transition:left 2.4s ease-out}
+  .shop-sec{background:#fff;margin-top:8px;padding:12px 14px}
+  .shop-sec h4{font-size:.85rem;margin-bottom:8px;color:#555}
+  .prod{display:flex;gap:10px}
+  .prod img,.prod .ph{width:72px;height:72px;object-fit:cover;border:1px solid #eee;border-radius:4px;flex:none}
+  .prod .ph{display:flex;align-items:center;justify-content:center;font-size:34px;background:#fff3f0}
+  .prod .nm{line-height:1.4}
+  .prod .pr{color:#ee4d2d;margin-top:4px}
+  .prod .qty{color:#888;font-size:.8rem}
+  .tl{list-style:none;padding:0;margin:0}
+  .tl li{position:relative;padding:0 0 14px 22px;color:#888;opacity:0;transform:translateY(6px);transition:.5s}
+  .tl li.in{opacity:1;transform:none}
+  .tl li::before{content:"";position:absolute;left:0;top:4px;width:9px;height:9px;border-radius:50%;background:#ccc}
+  .tl li::after{content:"";position:absolute;left:4px;top:15px;bottom:-4px;width:1px;background:#ddd}
+  .tl li:last-child::after{display:none}
+  .tl li.now{color:#26aa99;font-weight:700}
+  .tl li.now::before{background:#26aa99;box-shadow:0 0 0 4px #26aa9933}
+  .tl em{display:block;font-style:normal;font-size:.75rem;color:#aaa;font-weight:400}
+  #gift .card{margin:auto}
+  .ask{text-align:center}
+  .ask h3{font-size:1.4rem;margin:4px 0 14px;color:var(--gold)}
+  .askrow{display:flex;gap:14px;justify-content:center;align-items:center}
+  .askrow button{font-size:1.05rem;padding:12px 26px}
+  #noBtn{background:#5c6b8a;box-shadow:0 4px 14px #0006}
+  #noBtn.esc{position:fixed;z-index:60;transition:left .25s,top .25s}
+  #likeBtn{transition:transform .3s}
+  .thanks{text-align:center;font-size:1.3rem;line-height:1.7;white-space:pre-line;animation:fade .8s}
+  .flake,.heart{position:fixed;top:-40px;pointer-events:none;z-index:30;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+  .heart{animation-name:rise;top:auto;bottom:-40px}
+  @keyframes rise{to{transform:translateY(-110vh) rotate(20deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<section id="intro" class="screen">
+  <div class="tree">🎄</div>
+  <h1>กดปุ่มข้างล่าง มีเซอไพร้</h1>
+  <p>To ข้าวโพด</p>
+  <button id="startBtn">กดที่นี่</button>
+</section>
+
+<section id="stage" class="screen">
+  <div id="title">🚗 กำลังออกเดินทาง...</div>
+  <div class="mapwrap">
+    <svg id="map" viewBox="0 0 360 700" xmlns="http://www.w3.org/2000/svg">
+      <!-- ตกแต่งพื้นหลังแผนที่ -->
+      <path d="M0 0H360V700H0Z" fill="none"/>
+      <path d="M-10 120C80 80 140 160 230 120S340 60 380 90V-10H-10Z" fill="#ffffff08"/>
+      <path d="M-10 560C60 520 150 600 240 560S340 520 380 540V710H-10Z" fill="#ffffff08"/>
+      <path id="river" d="M250 -10C230 120 290 220 250 320S210 480 250 710" fill="none" stroke="#5aa9e6" stroke-opacity=".35" stroke-width="10" stroke-linecap="round"/>
+      <path id="bg" class="route-bg"/>
+      <path id="route" class="route"/>
+      <g id="cities"></g>
+      <g id="carG"><text id="car" text-anchor="middle" dominant-baseline="central">🚗</text></g>
+    </svg>
+  </div>
+  <div id="msg"></div>
+</section>
+
+<div id="final">
+  <div class="card">
+    <div class="big">🎄🎁🎄</div>
+    <h2 id="fTitle"></h2>
+    <p id="fText"></p>
+    <button id="nextBtn">ต่อไป 🎁</button>
+  </div>
+</div>
+
+<div id="gift">
+  <div class="card">
+    <!-- กล่องใหญ่ -->
+    <div class="step on" id="sG">
+      <h2>เปิดดดดดด</h2>
+      <div class="grandwrap">
+        <div class="giftbox grand" id="gg">
+          <span class="spark s1">✨</span><span class="spark s2">✨</span><span class="spark s3">⭐</span>
+          <div class="gb-glow"></div><div class="gb-content">🎁</div><div class="gb-body"></div><div class="gb-lid"></div>
+        </div>
+      </div>
+      <p></p>
+      <button id="openG">เปิดกล่อง </button>
+    </div>
+    <!-- หน้าสุดท้าย: สถานะจัดส่งสไตล์ช้อปปิ้งออนไลน์ -->
+    <div class="step" id="sShop">
+      <div class="shop">
+        <div class="shop-h">‹ ติดตามพัสดุ</div>
+        <div class="shop-banner">
+          <b>กำลังจัดส่ง 🚚</b>
+          <small id="shipSub">พัสดุกำลังเดินทางไปหาคุณ</small>
+          <div class="ship-bar"><i id="shipFill"></i><span id="shipTruck">🚚</span></div>
+        </div>
+        <div class="shop-sec">
+          <h4>📍 ที่อยู่จัดส่ง</h4>
+          <div id="shopAddr"></div>
+        </div>
+        <div class="shop-sec">
+          <h4>🛍️ สินค้า</h4>
+          <div class="prod">
+            <div id="shopImg"></div>
+            <div><div class="nm" id="shopName"></div><div class="qty">x1</div><div class="pr" id="shopPrice"></div></div>
+          </div>
+        </div>
+        <div class="shop-sec">
+          <h4>📦 สถานะการจัดส่ง</h4>
+          <ul class="tl" id="tl"></ul>
+        </div>
+      </div>
+      <div class="ask" id="ask" style="display:none">
+        <h3>ชอบหรือไม่?</h3>
+        <div class="askrow"><button id="likeBtn">ชอบ 👍</button><span id="noSlot"><button id="noBtn">ไม่ชอบ 👎</button></span></div>
+      </div>
+      <div class="thanks" id="thanks" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== แก้ข้อความตรงนี้ได้เลย ====== */
+const HER_NAME = "";
+const HIS_NAME = "";
+const FINAL_TITLE = ` ${HER_NAME} `;
+const FINAL_TEXT =
+`
+${HIS_NAME} 
+`;
+const SPEED_MS = 4000;  // เวลาที่รถวิ่ง (มิลลิวินาที) ยิ่งน้อยยิ่งเร็ว
+const GIFT_IMG = "https://static.wixstatic.com/media/449abe_7b15686b2118476da4a733a7861dd772~mv2.jpg/v1/fill/w_1080,h_1080,al_c,q_85/sn-color.jpg";    // ใส่รูปของขวัญ เช่น "gift.jpg" หรือลิงก์รูป (ว่างไว้ = โชว์ 🎁)
+const RECEIVER = "ข้าวโพด";
+const SHOP_ITEM = "Snoopy For U";
+const THANKS_TEXT = "\nสุขสันต์วันคริสต์มาส 🎄🎁รักนะ";
+const SHOP_PRICE = "฿0 · ส่งฟรี";
+/* ================================== */
+
+// พิกัดโดยประมาณ (lat, lon) เส้นทางผ่าน อยุธยา - อ่างทอง - ชัยนาท - นครสวรรค์
+const P = [
+  {n:"นนทบุรี",   lat:13.86, lon:100.52, stop:true,  say:""},
+  {n:"ปทุมธานี",  lat:14.02, lon:100.53},
+  {n:"อยุธยา",    lat:14.35, lon:100.57, stop:true,  say:""},
+  {n:"อ่างทอง",   lat:14.59, lon:100.45},
+  {n:"สิงห์บุรี", lat:14.89, lon:100.40},
+  {n:"ชัยนาท",    lat:15.19, lon:100.13, stop:true,  say:""},
+  {n:"นครสวรรค์", lat:15.70, lon:100.14, stop:true,  say:""},
+  {n:"คลองขลุง",  lat:16.20, lon:99.70},
+  {n:"กำแพงเพชร", lat:16.48, lon:99.52, stop:true,  say:""}
+];
+const X = lon => (lon-99.2)*240, Y = lat => (16.7-lat)*233.3;
+const pts = P.map(p=>({...p,x:X(p.lon),y:Y(p.lat)}));
+
+// เส้นโค้งเนียน (Catmull-Rom -> Bezier)
+function smooth(a){
+  let d=`M${a[0].x},${a[0].y}`;
+  for(let i=0;i<a.length-1;i++){
+    const p0=a[i-1]||a[i],p1=a[i],p2=a[i+1],p3=a[i+2]||p2;
+    d+=`C${p1.x+(p2.x-p0.x)/6},${p1.y+(p2.y-p0.y)/6} ${p2.x-(p3.x-p1.x)/6},${p2.y-(p3.y-p1.y)/6} ${p2.x},${p2.y}`;
+  }
+  return d;
+}
+const route=document.getElementById('route'), bg=document.getElementById('bg');
+const d=smooth(pts); route.setAttribute('d',d); bg.setAttribute('d',d);
+const L=route.getTotalLength();
+route.style.strokeDasharray=L; route.style.strokeDashoffset=L;
+
+// วาดเมือง
+const NS="http://www.w3.org/2000/svg", cg=document.getElementById('cities');
+pts.forEach((p,i)=>{
+  const c=document.createElementNS(NS,'circle');
+  c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',p.stop?6:3.5);c.setAttribute('class','city');
+  const t=document.createElementNS(NS,'text');
+  t.setAttribute('x',p.x+(i%2?-12:12));t.setAttribute('y',p.y+4);
+  t.setAttribute('text-anchor',i%2?'end':'start');t.setAttribute('class','label');t.textContent=p.n;
+  p.el=t; cg.append(c,t);
+});
+// ตำแหน่งบ้านแฟน + จุดเริ่ม
+const end=pts[pts.length-1];
+const home=document.createElementNS(NS,'text');
+home.setAttribute('x',end.x);home.setAttribute('y',end.y-16);home.setAttribute('text-anchor','middle');
+home.setAttribute('font-size','26');home.textContent="🏠"; cg.append(home);
+const start=pts[0];
+const me=document.createElementNS(NS,'text');
+me.setAttribute('x',start.x);me.setAttribute('y',start.y+26);me.setAttribute('text-anchor','middle');
+me.setAttribute('font-size','20');me.textContent="📍"; cg.append(me);
+
+// คำนวณความยาวเส้นทางที่ผ่านแต่ละเมือง
+pts.forEach(p=>{
+  let lo=0,hi=L;
+  for(let k=0;k<22;k++){const m=(lo+hi)/2,q=route.getPointAtLength(m);
+    (Math.hypot(q.x-p.x,q.y-p.y)<4?hi=m:lo=m); if(hi-lo<1)break;}
+  p.at=lo; // ประมาณ
+});
+// (ใช้สัดส่วนตามลำดับแทนเพื่อความเสถียร)
+let acc=0;const seg=[0];
+for(let i=1;i<pts.length;i++){acc+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);seg.push(acc);}
+pts.forEach((p,i)=>p.at=seg[i]/acc*L);
+
+const carG=document.getElementById('carG'), msg=document.getElementById('msg'), title=document.getElementById('title');
+let raf, shown;
+
+function say(t){msg.classList.remove('show');setTimeout(()=>{msg.textContent=t;msg.classList.add('show')},200)}
+
+function drive(){
+  const t0=performance.now(); shown=new Set();
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  (function frame(now){
+    const k=Math.min((now-t0)/SPEED_MS,1), len=ease(k)*L;
+    const pt=route.getPointAtLength(len), pt2=route.getPointAtLength(Math.min(len+2,L));
+    let ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI;
+    // 🚗 หันซ้ายเป็นค่าเริ่มต้น -> พลิกตามทิศ
+    const flip=Math.cos(ang*Math.PI/180)>0?-1:1;
+    carG.setAttribute('transform',`translate(${pt.x},${pt.y}) scale(${flip},1) rotate(${flip===-1?ang:ang-180})`);
+    route.style.strokeDashoffset=L-len;
+    pts.forEach((p,i)=>{ if(len>=p.at-1 && !shown.has(i)){
+      shown.add(i); p.el.classList.add('pass'); if(p.say) say(p.say);
+      if(i===pts.length-1) title.textContent="🎉 ถึงแล้ว!";
+    }});
+    if(k<1) raf=requestAnimationFrame(frame); else setTimeout(finale,1200);
+  })(t0);
+}
+
+function finale(){
+  document.getElementById('fTitle').textContent=FINAL_TITLE;
+  document.getElementById('fText').textContent=FINAL_TEXT;
+  document.getElementById('final').classList.add('show');
+  for(let i=0;i<40;i++) setTimeout(()=>hearts(),i*120);
+}
+function hearts(){
+  const h=document.createElement('div');h.className='heart';
+  h.textContent=['🎄','⭐','🎁','✨','❄️'][Math.random()*5|0];
+  h.style.left=Math.random()*100+'vw';h.style.fontSize=(18+Math.random()*24)+'px';
+  h.style.animationDuration=(4+Math.random()*4)+'s';
+  document.body.append(h);setTimeout(()=>h.remove(),8500);
+}
+function snow(){
+  const f=document.createElement('div');f.className='flake';f.textContent='❄';
+  f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*16)+'px';
+  f.style.opacity=.4+Math.random()*.5;f.style.animationDuration=(6+Math.random()*6)+'s';
+  document.body.append(f);setTimeout(()=>f.remove(),12500);
+}
+setInterval(snow,350);
+
+function reset(){
+  cancelAnimationFrame(raf);
+  document.getElementById('final').classList.remove('show');
+  route.style.strokeDashoffset=L;
+  pts.forEach(p=>p.el.classList.remove('pass'));
+  title.textContent="🚗 กำลังออกเดินทาง..."; msg.classList.remove('show');
+  say("");
+  setTimeout(drive,800);
+}
+document.getElementById('startBtn').onclick=()=>{
+  document.getElementById('intro').style.display='none';
+  document.getElementById('stage').style.display='flex';
+  reset();
+};
+/* ====== กล่องเซอร์ไพรส์ → กล่องใหญ่ → จัดส่ง → ปล่องไฟ ====== */
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('#gift .step').forEach(e=>e.classList.toggle('on',e.id===id));}
+function openGift(){
+  $('final').classList.remove('show');
+  $('gift').classList.add('show');
+  $('gg').classList.remove('open'); $('openG').style.display='inline-block';
+  show('sG');
+}
+$('openG').onclick=()=>{
+  $('gg').classList.add('open');
+  $('openG').style.display='none';
+  for(let i=0;i<40;i++) setTimeout(hearts,i*60);
+  setTimeout(showShop,2000);
+};
+
+function showShop(){
+  show('sShop');
+  $('shopAddr').innerHTML=`<b>${RECEIVER}</b><br> · กำแพงเพชร`;
+  $('shopImg').innerHTML=GIFT_IMG?`<div class="prod"><img src="${GIFT_IMG}" alt=""></div>`:'<div class="ph">🎁</div>';
+  $('shopName').textContent=SHOP_ITEM;
+  $('shopPrice').textContent=SHOP_PRICE;
+  const now=new Date();
+  const fmt=m=>{const d=new Date(now.getTime()-m*60000);
+    return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});};
+  const items=[
+    ['กำลังจัดส่ง · พัสดุกำลังเดินทางไปกำแพงเพชร 🚚',0,true],
+    ['พัสดุออกจากต้นทางที่นนทบุรีแล้ว',45],
+    ['ผู้ส่งเตรียมพัสดุเรียบร้อย',180],
+    ['ผู้ส่งชำระเงินแล้ว',300]
+  ];
+  $('tl').innerHTML=items.map(i=>`<li class="${i[2]?'now':''}">${i[0]}<em>${fmt(i[1])}</em></li>`).join('');
+  $('ask').style.display='none'; $('thanks').style.display='none'; resetAsk();
+  $('shipFill').style.width='0'; $('shipTruck').style.left='0';
+  setTimeout(()=>{$('shipFill').style.width='72%';$('shipTruck').style.left='calc(72% - 12px)';},200);
+  document.querySelectorAll('#tl li').forEach((li,i)=>setTimeout(()=>li.classList.add('in'),600+i*550));
+  for(let i=0;i<20;i++) setTimeout(hearts,i*120);
+  setTimeout(()=>{$('ask').style.display='block';$('ask').scrollIntoView({behavior:'smooth',block:'center'});},3200);
+}
+$('nextBtn').onclick=openGift;
+
+/* ====== ปุ่ม ชอบ / ไม่ชอบ (ปุ่มไม่ชอบหนี) ====== */
+const NO_TEXTS=["ไม่ชอบ 👎","ห้าๆๆๆๆ","กดสิ","ปุ่มนู้นน",];
+let esc=0, noMoved=false;
+function resetAsk(){
+  esc=0; noMoved=false;
+  const b=$('noBtn'), slot=$('noSlot');
+  b.classList.remove('esc'); b.style.left=b.style.top=''; b.textContent=NO_TEXTS[0];
+  slot.style.width=slot.style.height=''; slot.append(b);
+  $('likeBtn').style.transform='';
+}
+function dodge(e){
+  if(e&&e.cancelable) e.preventDefault();
+  const b=$('noBtn');
+  if(!noMoved){
+    const r=b.getBoundingClientRect(), slot=$('noSlot');
+    slot.style.width=r.width+'px'; slot.style.height=r.height+'px';
+    document.body.append(b); b.classList.add('esc');
+    b.style.transition='none'; b.style.left=r.left+'px'; b.style.top=r.top+'px';
+    void b.offsetWidth; b.style.transition=''; noMoved=true;
+  }
+  esc++;
+  const w=b.offsetWidth,h=b.offsetHeight,vw=innerWidth,vh=innerHeight;
+  const lk=$('likeBtn').getBoundingClientRect();
+  const px=(e&&e.clientX)||0, py=(e&&e.clientY)||0;
+  let x,y,t=0;
+  do{
+    x=8+Math.random()*(vw-w-16); y=8+Math.random()*(vh-h-16); t++;
+  }while(t<40 && (Math.hypot(x+w/2-px,y+h/2-py)<150 ||
+    (x<lk.right+10 && x+w>lk.left-10 && y<lk.bottom+10 && y+h>lk.top-10)));
+  b.style.left=x+'px'; b.style.top=y+'px';
+  b.textContent=NO_TEXTS[Math.min(esc,NO_TEXTS.length-1)];
+  $('likeBtn').style.transform=`scale(${Math.min(1+esc*0.08,1.6)})`;
+}
+['pointerenter','pointerdown','touchstart','click'].forEach(ev=>$('noBtn').addEventListener(ev,dodge,{passive:false}));
+$('likeBtn').onclick=()=>{
+  $('ask').style.display='none';
+  $('noBtn').remove();
+  $('thanks').textContent=THANKS_TEXT; $('thanks').style.display='block';
+  $('thanks').scrollIntoView({behavior:'smooth',block:'center'});
+  for(let i=0;i<60;i++) setTimeout(hearts,i*70);
+};
+
+</script>
+</body>
+</html>
